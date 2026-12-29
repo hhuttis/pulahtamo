@@ -653,7 +653,12 @@ async function tarkistaVuorot(paiva, pyydetty) {
       hae = Object.values(o.paikat).some((k) => k.haettava);
       if (hae) { virkista(); await new Promise((v) => setTimeout(v, 1000)); if (katsottava !== paiva || document.hidden) { hae = false; delete vuorotTarkistettu[paiva]; } }
     }
-    if (hae) talteen(await pyyda('haeVuorot', { avain: undefined, paiva, pyydetty: !!pyydetty }));
+    if (hae) {
+      const lisaa = (o) => tallenna({ vuorot: { ...tiedot.vuorot, ...o.paikat } }), k = pyydetty ? 'voiPaivittaa' : 'haettava';
+      const haettavat = PAIKAT.filter((p) => p.kalenteri).map((p) => tunnus(p, paiva)).filter((t) => tiedot.vuorot[t] && tiedot.vuorot[t][k]);
+      // Yksi pyyntö kalenteria kohden. Yhden paikan häiriö ei estä muita.
+      await Promise.all(haettavat.map((kalenteri) => pyyda('haeVuorot', { avain: undefined, paiva, kalenteri, pyydetty: !!pyydetty }).then(lisaa, () => {})));
+    }
   } catch (e) { /* näytetään edelliset tiedot ja hakuaika */ }
   haussa.delete(paiva);
   virkista();
