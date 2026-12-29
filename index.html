@@ -20,7 +20,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pulahtamo">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="manifest.webmanifest">
+<script>
+// iPhonessa manifestia ei käytetä: vain ilman sitä Koti-valikon kuvake muistaa osoitteen, jossa käyttäjän tiedot tulevat mukana.
+if (!/iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+  const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.append(l);
+}
+</script>
 <link rel="icon" type="image/png" sizes="192x192" href="kuvake-192.png">
 <link rel="apple-touch-icon" href="kuvake-180.png">
 </head>

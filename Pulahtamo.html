@@ -162,6 +162,11 @@ dialog.dialogi[open]::backdrop{animation:himmennys .45s}
 .merkinnat span{padding:4px 12px;border-radius:14px;background:var(--harmaa);font-size:15px}
 .kuittaus footer .nappi{margin-bottom:4px}
 .etu-rivi .otsikko{min-width:0}
+.lisaohje{padding-top:12px;border-top:1px solid var(--reuna)}
+.lisaohje summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.lisaohje summary::after{content:"";width:8px;height:8px;margin:-4px 4px 0 auto;border:solid var(--sini);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.lisaohje[open] summary::after{margin-top:4px;transform:rotate(225deg)}
+.lisaohje summary::-webkit-details-marker{display:none}
 
 </style>
 </head>
@@ -395,14 +400,18 @@ const kaudenKaynnit = () => kaudella(omatKaynnit());
 
 const PALVELU = 'https://pulahtamo.hhuttis.workers.dev/';
 const VIRHEET = { 'kutsu-vanhentunut': 'Kutsulinkki ei ole enää voimassa. Pyydä kaverilta uusi linkki.', 'ei-loydy': 'Tietoja ei löytynyt tällä linkillä. Tarkista, että kopioit koko linkin.', 'ei-avainta': 'Tietoja ei löytynyt tällä linkillä. Tarkista, että kopioit koko linkin.', 'ei-jasen': 'Et ole enää tässä porukassa.', 'nimi-puuttuu': 'Kirjoita nimi.', 'kommentti-puuttuu': 'Valitse jokin vaihtoehto tai kirjoita kommentti.', raja: 'Enempää ei voi lisätä.', yhteys: 'Yhteyttä ei saatu. Tarkista verkko ja yritä uudelleen.' };
+let muutoksia = 0;
 async function pyyda(toiminto, p = {}) {
   let v, o;
+  if (toiminto !== 'tila') muutoksia++;
+  const alussa = muutoksia;
   try {
     v = await fetch(PALVELU, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ avain: tiedot.avain || undefined, ...p, toiminto }), ...(AbortSignal.timeout ? { signal: AbortSignal.timeout(15000) } : {}) });
     o = await v.json();
   } catch (e) { o = { virhe: 'yhteys' }; }
   if (o.virhe) { const e = new Error(VIRHEET[o.virhe] || 'Jokin meni vikaan. Yritä hetken päästä uudelleen.'); e.koodi = o.virhe; throw e; }
-  if (o.tila) tallenna({ tila: o.tila });
+  // Taustahaku ei saa korvata uudempaa muutosta vanhalla vastauksella.
+  if (o.tila && (toiminto !== 'tila' || alussa === muutoksia)) tallenna({ tila: o.tila });
   return o;
 }
 const uusiAvain = () => [...crypto.getRandomValues(new Uint8Array(32))].map((b) => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
@@ -520,13 +529,17 @@ const asennettu = () => matchMedia('(display-mode: standalone)').matches || navi
 const iPhone = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const voiAsentaa = () => !asennettu() && (iPhone() || /Android/.test(navigator.userAgent));
 
+// Kun appi avataan kuvakkeesta: tiedot haetaan osoitteesta vain kerran, ja sen jälkeen kuvakkeen linkki ohitetaan.
+function kuvakkeesta() {
+  const a = (/^#\/oma\/([\w-]+)/.exec(location.hash) || [])[1];
+  if (a && asennettu() && (tiedot.tila || a === tiedot.poistettu)) history.replaceState(null, '', '#/');
+}
 function kotivalikko(alussa) {
   const jatka = () => { tallenna({ aloitettu: true }); if (alussa) piirra(); else siirry('#/'); };
   const vaihe = (k, t) => h('li', kuva(k, 28), h('span', t));
   const avaa = h('li', h('img', { src: 'kuvake-192.png', alt: '', width: 28, height: 28, style: 'border-radius:7px' }), h('span', '3. Avaa Pulahtamo kuvakkeesta'));
   // iPhonessa Koti-valikon appi ei näe Safarin tietoja. Kuvake avaa oman linkin, joten tiedot tulevat mukana.
   if (iPhone() && tiedot.tila && !asennettu()) {
-    document.querySelectorAll('link[rel=manifest]').forEach((l) => l.remove());
     history.replaceState(null, '', '#/oma/' + tiedot.avain);
     nykyinen = location.hash;
   }
@@ -539,7 +552,7 @@ function kotivalikko(alussa) {
     alussa && h('p.johdanto', 'Näet yhdestä paikasta helposti koko pääkaupunkiseudun saunalliset talviuintipaikat.'),
     h('p', alussa ? 'Lisää appi ensin Koti-valikkoon, niin löydät sen helposti ja merkitsemäsi käynnit pysyvät tallessa.' : 'Seuraa näitä ohjeita, niin löydät apin helposti.'),
     ohje,
-    tiedot.tila && iPhone() && h('div.harmaa', h('p', 'Kopioi varmuuden vuoksi oma linkkisi. Jos nimesi ja porukkasi eivät näy avatussa apissa, valitse siellä Olen jo käyttänyt Pulahtamoa ja liitä linkki.'), kopio),
+    tiedot.tila && iPhone() && h('div.harmaa', h('p', 'Jos porukkasi ei näy, kun avaat apin kuvakkeesta, palaa tähän ja kopioi oma linkkisi. Valitse sitten apissa Olen jo käyttänyt Pulahtamoa ja liitä linkki.'), kopio),
     h('div.alas', asennus ? h('button.nappi', { type: 'button', onclick: async () => { asennus.prompt(); const v = await asennus.userChoice; asennus = null; if (v.outcome === 'accepted') jatka(); } }, 'Asenna appi') : null,
       h('button' + (asennus ? '.teksti-nappi' : '.nappi'), { type: 'button', onclick: jatka }, alussa ? 'Jatka selaimessa' : 'Selvä'),
       alussa && h('a.teksti-nappi', { href: '#/palauta' }, 'Olen jo käyttänyt Pulahtamoa')))];
@@ -848,12 +861,12 @@ function liitySivu(kutsu) {
   const t = kutsut[kutsu];
   if (!t) { pyyda('kutsu', { kutsu }).then((o) => { kutsut[kutsu] = { nimi: o.porukka }; }, (e) => { kutsut[kutsu] = { virhe: e.message, uusi: e.koodi === 'yhteys' }; }).then(() => virkista()); return [ylaosa('Etusivu', '#/', h('h1.otsikko', { style: 'padding:4px 0 8px' }, 'Haetaan kutsua')), h('main.sisalto', h('p.johdanto', { role: 'status' }, 'Hetki vain.'))]; }
   if (t.virhe) { delete kutsut[kutsu]; return [ylaosa('Etusivu', '#/', h('h1.otsikko', { style: 'padding:4px 0 8px' }, 'Kutsua ei voi avata')), h('main.sisalto', h('p.johdanto', t.virhe), h('div.alas', t.uusi ? h('button.nappi', { type: 'button', onclick: () => piirra() }, 'Yritä uudelleen') : h('a.nappi', { href: '#/' }, 'Etusivulle')))]; }
-  const n = nimikentta(), kopio = h('button.teksti-nappi', { type: 'button', onclick: () => kopioi(osoiteNyt() + '#/liity/' + kutsu, kopio) }, 'Kopioi linkki');
+  const n = nimikentta(), kopio = h('button.teksti-nappi', { type: 'button', onclick: () => kopioi(osoiteNyt() + '#/liity/' + kutsu, kopio) }, 'Kopioi kutsulinkki');
   return [ylaosa('Etusivu', '#/', h('h1.otsikko', { style: 'padding:4px 0 8px' }, 'Liity porukkaan ' + t.nimi)), h('main.sisalto', { style: 'gap:20px' },
     h('p.johdanto', 'Näet porukan käynnit ja kommentit, ja porukka näkee sinun kommenttisi.'),
     n ? n.osa : h('div', h('p.pieni', 'Liityt nimellä'), h('p', h('b', nimeni()))),
-    !tiedot.tila && iPhone() && !asennettu() && h('div.harmaa', h('p', 'Onko Pulahtamo jo Koti-valikossasi? Kopioi linkki, avaa appi ja valitse Nimi ja porukat → Liity porukkaan linkillä.'), kopio),
-    h('div.alas', toimintonappi('Liity porukkaan', async () => { await annaNimi(n); const o = await pyyda('liity', { kutsu }); tallenna({ aloitettu: true, kenen: o.porukka }); history.replaceState(null, '', '#/'); siirry(voiAsentaa() ? '#/asennus' : '#/porukka/' + o.porukka); }), h('a.teksti-nappi', { href: '#/' }, 'Ei nyt')))];
+    h('div.alas', toimintonappi('Liity porukkaan', async () => { await annaNimi(n); const o = await pyyda('liity', { kutsu }); tallenna({ aloitettu: true, kenen: o.porukka }); history.replaceState(null, '', '#/'); siirry(voiAsentaa() ? '#/asennus' : '#/porukka/' + o.porukka); }), h('a.teksti-nappi', { href: '#/' }, 'Ei nyt')),
+    !tiedot.tila && iPhone() && !asennettu() && h('details.lisaohje', h('summary', 'Käytätkö Pulahtamoa jo Koti-valikosta?'), h('p', 'Kopioi kutsulinkki ja avaa Pulahtamo Koti-valikosta. Valitse siellä Nimi ja porukat ja sitten Liity porukkaan linkillä.'), kopio))];
 }
 function kutsu(g) {
   const linkki = kutsulinkki(g), kopio = h('button.nappi' + (navigator.share ? '.reuna' : ''), { type: 'button', onclick: () => kopioi(linkki, kopio) }, 'Kopioi linkki');
@@ -882,7 +895,7 @@ function porukkaSivu(g) {
 
 function tietosuojaSivu() {
   const osio = (o, t) => h('section', h('h2', { style: 'font-size:18px;line-height:1.25' }, o), h('p', { style: 'margin-top:6px' }, t));
-  const poista = () => { const d = dialogi('Poistetaanko tietosi?', [h('p', tiedot.tila ? 'Nimesi, kommenttisi ja omat käyntisi poistetaan. Porukoille merkityt käynnit jäävät niiden laskuriin ilman nimeäsi. Tätä ei voi perua.' : 'Kaikki merkitsemäsi käynnit poistetaan tästä puhelimesta. Tätä ei voi perua.'), toimintonappi('Poista tiedot', async () => { if (tiedot.avain) await pyyda('poistaTiedot').catch((e) => { if (e.koodi !== 'ei-loydy') throw e; }); tallenna({ kaynnit: [], odottaa: null, avain: '', tila: null, kenen: '' }); d.close(); siirry('#/'); }, '.poista')]); };
+  const poista = () => { const d = dialogi('Poistetaanko tietosi?', [h('p', tiedot.tila ? 'Nimesi, kommenttisi ja omat käyntisi poistetaan. Porukoille merkityt käynnit jäävät niiden laskuriin ilman nimeäsi. Tätä ei voi perua.' : 'Kaikki merkitsemäsi käynnit poistetaan tästä puhelimesta. Tätä ei voi perua.'), toimintonappi('Poista tiedot', async () => { if (tiedot.avain) await pyyda('poistaTiedot').catch((e) => { if (e.koodi !== 'ei-loydy') throw e; }); tallenna({ kaynnit: [], odottaa: null, poistettu: tiedot.avain, avain: '', tila: null, kenen: '' }); d.close(); siirry('#/'); }, '.poista')]); };
   return [ylaosa('Nimi ja porukat', '#/tiedot', h('h1.otsikko', { style: 'padding:4px 0 8px' }, 'Tietosuoja')),
     h('main.sisalto', { style: 'gap:20px' },
       tiedot.tila ? [osio('Mitä porukkasi näkee', 'Nimesi, kommenttisi ja porukalle merkitsemäsi käynnit.'), osio('Mitä muut eivät näe', 'Hakuehtosi ja omat käyntisi.'), osio('Missä tiedot ovat', 'Nimesi, porukkasi, käyntisi ja kommenttisi tallentuvat Pulahtamon omaan tietokantaan, jota ylläpitää apin tekijä. Tietokanta on Cloudflaren palvelussa.')]
@@ -895,13 +908,14 @@ function tietosuojaSivu() {
 /* ---------- Käynnistys ---------- */
 
 history.scrollRestoration = 'manual';
+kuvakkeesta();
 piirra();
 if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js');
 if (navigator.storage && navigator.storage.persist && asennettu()) navigator.storage.persist();
-// Porukan uudet tiedot haetaan, kun appi avataan. Jos päivä on vaihtunut, päivät ja käyntikysymys päivittyvät.
+// Porukan uudet tiedot haetaan, kun appi avataan, sivu vaihtuu tai appi on ollut minuutin auki. Jos päivä on vaihtunut, päivät ja käyntikysymys päivittyvät.
 let paivaNyt = avain(tanaan()), haettu = 0;
 async function haeTiedot() {
-  if (!tiedot.tila || Date.now() - haettu < 20000) return;
+  if (!tiedot.tila || Date.now() - haettu < 5000) return;
   haettu = Date.now();
   const ennen = JSON.stringify(tiedot.tila);
   try { await pyyda('tila'); if (JSON.stringify(tiedot.tila) !== ennen) virkista(); } catch (e) {
@@ -909,6 +923,8 @@ async function haeTiedot() {
   }
 }
 haeTiedot();
+window.addEventListener('hashchange', haeTiedot);
+setInterval(() => { if (!document.hidden) haeTiedot(); }, 60000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   if (avain(tanaan()) !== paivaNyt) { paivaNyt = avain(tanaan()); valittuPaiva = paivaNyt; viikko = 0; virkista(); }
