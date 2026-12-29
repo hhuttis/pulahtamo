@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<title>Pulahtamo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Pääkaupunkiseudun saunalliset talviuintipaikat, aukiolot ja hinnat yhdestä paikasta.">
+<meta name="theme-color" content="#BDE3FF">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fi_FI">
+<meta property="og:title" content="Pulahtamo">
+<meta property="og:description" content="Pääkaupunkiseudun saunalliset talviuintipaikat, aukiolot ja hinnat yhdestä paikasta.">
+<meta property="og:url" content="https://hhuttis.github.io/pulahtamo/">
+<meta property="og:image" content="https://hhuttis.github.io/pulahtamo/jakokuva.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pulahtamo, sauna ja avanto pääkaupunkiseudulla">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pulahtamo">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="kuvake-192.png">
+<link rel="apple-touch-icon" href="kuvake-180.png">
+</head>
+<body>
+<div id="appi"></div>
+<noscript>Pulahtamo tarvitsee JavaScriptin.</noscript>
+<script>
+// Pysyvä kehys: tätä tiedostoa ei tarvitse muokata. Itse appi on tiedostossa Pulahtamo.html.
+fetch('Pulahtamo.html', { cache: 'no-cache' }).then((v) => { if (!v.ok) throw new Error(v.status); return v.text(); }).then((t) => {
+  const sivu = new DOMParser().parseFromString(t, 'text/html');
+  sivu.querySelectorAll('style').forEach((s) => document.head.append(document.importNode(s, true)));
+  sivu.querySelectorAll('script').forEach((s) => { const u = document.createElement('script'); if (s.type) u.type = s.type; u.textContent = s.textContent; document.body.append(u); });
+}).catch(() => { document.getElementById('appi').textContent = 'Pulahtamo ei auennut. Tarkista verkkoyhteys ja avaa appi uudelleen.'; });
+</script>
+</body>
+</html>
