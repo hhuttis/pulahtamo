@@ -514,7 +514,7 @@ function piirra() {
 function nayta(osat, kohta, alku) {
   appi.replaceChildren(...[osat].flat(3).filter(Boolean));
   const otsikko = appi.querySelector('h1');
-  document.title = otsikko && nykyinen ? otsikko.textContent + ' – Pulahtamo' : 'Pulahtamo';
+  document.title = otsikko && nykyinen && !lisayssivu() ? otsikko.textContent + ' – Pulahtamo' : 'Pulahtamo';
   if (otsikko && !alku) { otsikko.tabIndex = -1; otsikko.focus({ preventScroll: true }); }
   window.scrollTo(0, kohta || 0);
   const v = appi.querySelector('.valinta[aria-pressed=true]');
@@ -534,15 +534,13 @@ function kuvakkeesta() {
   const a = (/^#\/oma\/([\w-]+)/.exec(location.hash) || [])[1];
   if (a && asennettu() && (tiedot.tila || a === tiedot.poistettu)) history.replaceState(null, '', '#/');
 }
+const lisayssivu = () => location.search === '?koti' && location.hash === '#/oma/' + tiedot.avain;
 function kotivalikko(alussa) {
-  const jatka = () => { tallenna({ aloitettu: true }); if (alussa) piirra(); else siirry('#/'); };
+  const jatka = () => { tallenna({ aloitettu: true }); if (alussa) piirra(); else if (location.search) location.replace(location.pathname + '#/'); else siirry('#/'); };
   const vaihe = (k, t) => h('li', kuva(k, 28), h('span', t));
   const avaa = h('li', h('img', { src: 'kuvake-192.png', alt: '', width: 28, height: 28, style: 'border-radius:7px' }), h('span', '3. Avaa Pulahtamo kuvakkeesta'));
-  // iPhonessa Koti-valikon appi ei näe Safarin tietoja. Kuvake avaa oman linkin, joten tiedot tulevat mukana.
-  if (iPhone() && tiedot.tila && !asennettu()) {
-    history.replaceState(null, '', '#/oma/' + tiedot.avain);
-    nykyinen = location.hash;
-  }
+  // iPhonessa sivu ladataan uudelleen niin, että kuvakkeeseen tulee käyttäjän oma linkki. Katso index.html.
+  if (iPhone() && tiedot.tila && !asennettu() && !lisayssivu()) location.replace(location.pathname + '?koti#/oma/' + tiedot.avain);
   const ohje = iPhone()
     ? h('ol.vaiheet', vaihe('jaa', '1. Paina selaimen jakopainiketta'), vaihe('lisaa', '2. Valitse Lisää Koti-valikkoon'), avaa)
     : h('ol.vaiheet', vaihe('valikko', '1. Avaa selaimen valikko'), vaihe('lisaa', '2. Valitse Lisää aloitusnäytölle tai Asenna sovellus'), avaa);
@@ -837,6 +835,7 @@ function palautaSivu() {
 }
 let omaVirhe = null;
 function omaSivu(a) {
+  if (tiedot.tila && !asennettu() && lisayssivu()) return kotivalikko(false);
   if (a === tiedot.avain && tiedot.tila) { history.replaceState(null, '', '#/'); nykyinen = '#/'; askelia = 0; return etusivu(); }
   const vaihda = async () => {
     const paikalliset = tiedot.tila ? [] : tiedot.kaynnit;
@@ -910,6 +909,8 @@ function tietosuojaSivu() {
 history.scrollRestoration = 'manual';
 kuvakkeesta();
 piirra();
+// Muilta sivuilta lähdettäessä lisäyssivun osoite siistitään, ettei se jää jaettaviin linkkeihin.
+window.addEventListener('hashchange', () => { if (location.search === '?koti' && !lisayssivu()) history.replaceState(null, '', location.pathname + location.hash); });
 if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js');
 if (navigator.storage && navigator.storage.persist && asennettu()) navigator.storage.persist();
 // Porukan uudet tiedot haetaan, kun appi avataan, sivu vaihtuu tai appi on ollut minuutin auki. Jos päivä on vaihtunut, päivät ja käyntikysymys päivittyvät.

@@ -21,10 +21,18 @@
 <meta name="apple-mobile-web-app-title" content="Pulahtamo">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
-// iPhonessa manifestia ei käytetä: vain ilman sitä Koti-valikon kuvake muistaa osoitteen, jossa käyttäjän tiedot tulevat mukana.
-if (!/iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
-  const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.append(l);
-}
+// iPhonessa Koti-valikon appi ei näe Safarin tietoja. Lisäyssivulla (?koti) asetuksiin laitetaan käyttäjän oma linkki,
+// jotta kuvake avaa appin suoraan hänen tiedoillaan. iPhone lukee asetukset sivun latautuessa, siksi tämä on heti alussa.
+(() => {
+  const l = document.createElement('link'), juuri = location.origin + location.pathname.replace(/[^/]*$/, ''), oma = /^#\/oma\/[\w-]+/.exec(location.hash);
+  l.rel = 'manifest';
+  l.href = 'manifest.webmanifest';
+  if (oma && location.search === '?koti') l.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify({
+    name: 'Pulahtamo', short_name: 'Pulahtamo', lang: 'fi', start_url: juuri + oma[0], scope: juuri, display: 'standalone', background_color: '#BDE3FF', theme_color: '#BDE3FF',
+    icons: [192, 512].map((k) => ({ src: juuri + 'kuvake-' + k + '.png', sizes: k + 'x' + k, type: 'image/png' }))
+  }));
+  document.head.append(l);
+})();
 </script>
 <link rel="icon" type="image/png" sizes="192x192" href="kuvake-192.png">
 <link rel="apple-touch-icon" href="kuvake-180.png">
