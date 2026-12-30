@@ -14,7 +14,7 @@
 *{box-sizing:border-box}
 html{background:var(--vaalea);-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--teksti);font:400 16px/1.4 Figtree,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-#appi{max-width:480px;min-height:100vh;min-height:100dvh;margin:0 auto;background:#fff;display:flex;flex-direction:column}
+#appi{min-height:100vh;min-height:100dvh;margin:0 auto;background:#fff;display:flex;flex-direction:column}
 h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
 ul,ol{list-style:none}
 a{color:inherit;text-decoration:none}
@@ -83,7 +83,7 @@ legend{padding:0 0 8px;font-weight:600}
 .kortti .aika.himmea{font-size:16px;color:var(--teksti)}
 .kortti .pieni{grid-column:1/-1}
 .hinta{padding:3px 10px;border-radius:14px;background:var(--vaalea);font-size:14px;font-weight:600;white-space:nowrap}
-@media (hover:hover){a.kortti:hover,button.laskuri:hover,a.laskuri:hover{background:#EEF7FF}}
+@media (hover:hover){a.kortti:hover,button.kortti:hover,.porukkarivi.iso:hover,button.laskuri:hover,a.laskuri:hover{background:#EEF7FF}}
 .harmaa{padding:18px;border-radius:22px;background:var(--harmaa)}
 .haku{position:relative;margin-top:12px}
 .haku svg{position:absolute;left:14px;top:14px;pointer-events:none}
@@ -190,7 +190,7 @@ body.lukittu{position:fixed;left:0;right:0;overflow:hidden}
 .jarjestysrivi>h2.paivaotsikko{min-width:0;font:800 22px/1.2 var(--otsikko)}
 .paiva>.jarjestysrivi{min-height:44px;margin:-8px 0}
 .hakurivi{justify-content:flex-start}
-main>.jarjestysrivi{margin:-8px 0 8px}
+.tulokset>.jarjestysrivi{margin:-8px 0 8px}
 .jarjestysnappi{position:relative;flex:none;display:flex;align-items:center;min-height:44px;padding-right:26px;color:var(--sini);font-weight:700;white-space:nowrap;border-radius:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230067D1' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 9.5l4-4 4 4M8 14.5l4 4 4-4'/%3E%3C/svg%3E") right center/24px no-repeat}
 .jarjestys{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
 .jarjestysnappi:has(:focus-visible){outline:3px solid var(--sini);outline-offset:2px}
@@ -230,8 +230,8 @@ select.kentta{padding-right:44px;background:#fff url("data:image/svg+xml,%3Csvg 
 .pudotus:has(:focus-visible){border-color:var(--sini);outline:2px solid var(--sini);outline-offset:1px}
 .lehti select.kentta{border-radius:10px}
 .pudotus:not(.leve){width:124px}
-main>.jarjestysrivi{margin:-16px 0 4px}
-main>.jarjestysrivi+*{margin-top:0;padding-top:0}
+.tulokset>.jarjestysrivi{margin:-16px 0 4px}
+.tulokset>.jarjestysrivi+*{margin-top:0;padding-top:0}
 @media (max-width:360px){.pudotus:not(.leve){width:98px}.pudotus{padding:0 30px 0 10px;background-position:right 6px center}}
 .info{position:relative;display:inline-flex}
 .kupla:empty{display:none}
@@ -300,8 +300,73 @@ dialog.dialogi>*{cursor:auto}
 @keyframes aaltoilu{to{transform:translateX(-195px)}}
 @media (prefers-reduced-motion:reduce){.aalto-sini path{animation:none}}
 .haku .kentta::placeholder{color:#7E8F90}
-.ei-tietoa{grid-column:1/-1}
 .tekstilinkki{padding:0;border:0;background:none;color:var(--sini);font:inherit;font-weight:600}
+.kortti .tilanne{margin-top:10px;padding-top:10px;border-top:1px solid var(--reuna)}
+.tulokset{display:contents}
+.vuorovalinnat .pudotukset{margin-bottom:8px}
+.vuorohaku{margin:0 0 20px}
+.vuorohaku .kentta{border-color:#C9D3D4;border-radius:10px}
+
+/* ---------- Leveät näytöt ----------
+   Mobiili on lähtökohta. Värillinen yläosa ulottuu laidasta laitaan, ja sisältö levenee enintään 1080 pikseliin. */
+@media (min-width:600px){
+.yla,.sisalto,.kuittaus>div,.kuittaus footer{padding-left:max(40px,calc(50% - 540px));padding-right:max(40px,calc(50% - 540px))}
+.yla{padding-top:28px;padding-bottom:20px}
+.aalto{height:48px}
+.sisalto{padding-top:16px;padding-bottom:64px}
+.otsikko{font-size:44px}
+.sisalto:not(.levea)>*{width:100%;max-width:640px}
+.sisalto .nappi,.kuittaus .nappi{width:fit-content;min-width:220px;padding-left:28px;padding-right:28px}
+.alas{margin-top:8px;align-items:flex-start}
+.kuittaus h1{max-width:900px;font-size:64px}
+.kuittaus{background:#fff}
+.kuittaus>div{flex:none;min-height:min(620px,68vh);background:var(--vaalea)}
+.aalto-sini{fill:#fff}
+.kuittaus footer{background:#fff}
+.kuittaus footer .teksti-nappi{width:auto;padding:0;color:var(--sini)}
+.harmaa{max-width:640px}
+.sisalto .harmaa[style*=center]{width:100%;max-width:none}
+/* Etusivu */
+.yla.etu{flex:none;min-height:min(640px,72vh)}
+.etu h1{max-width:760px;font-size:60px}
+.etu .johdanto{max-width:560px;font-size:20px}
+.yla.etu nav.pino{flex-direction:row;margin-bottom:auto}
+.keski{margin:auto 0 0;padding:24px 0 16px}
+.yla.etu nav .nappi{width:auto;min-width:240px;min-height:56px;border-radius:28px}
+.ilmoitus{max-width:560px}
+.etu-ala{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));align-content:start}
+/* Listat rinnakkain */
+.paiva,.levea .lista,.lehti .pino{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.paiva>:not(.kortti){grid-column:1/-1}
+.paiva{padding-bottom:44px}
+.levea .lista .kortti{grid-template-rows:auto auto 1fr auto}
+.levea .lista .kortti>:nth-child(4){align-self:start}
+.vuorovalinnat{display:flex;gap:8px;margin-bottom:24px}
+.vuorovalinnat .pudotukset{flex:0 1 440px;margin:0}
+.vuorovalinnat .vuorohaku{flex:1 1 280px;max-width:420px;margin:0}
+.levea>.haku{max-width:480px}
+.vuorovalinnat .vuorohaku{margin:0}
+/* Paikan sivu ja Tili */
+.lehdet{max-width:480px}
+.lehti{padding-top:28px;gap:16px}
+.lehti .pudotukset{max-width:440px}
+.vuoro-otsikko{max-width:440px}
+.levea>section[style]{max-width:640px}
+/* Ikkunat keskelle */
+dialog.dialogi{inset:0;height:fit-content;max-height:calc(100dvh - 64px);margin:auto;padding:20px 28px 28px;border-radius:28px}
+dialog.dialogi[open]{animation:himmennys .2s}
+.kahva{display:none}
+}
+@media (min-width:900px){
+section.lehti[aria-label=Tiedot]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:12px 72px;align-items:start}
+section.lehti[aria-label=Tiedot]>*{grid-column:2}
+section.lehti[aria-label=Tiedot]>.tiedot{grid-column:1;grid-row:1/-1}
+section.lehti[aria-label=Tiedot]>.valiotsikko{padding:8px 0 0!important}
+section.lehti[aria-label=Tiedot]>.nuolella{justify-self:start}
+.tili{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:72px;align-items:start}
+.tili>*{grid-column:1}
+.tili>section{grid-column:2;grid-row:1/-1}
+}
 
 </style>
 </head>
@@ -493,12 +558,20 @@ function aallot(koko = 26) {
   return s;
 }
 function aalto(luokka = 'aalto') {
-  const s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
-  s.setAttribute('viewBox', '0 0 390 40'); s.setAttribute('preserveAspectRatio', 'none'); s.setAttribute('class', luokka); s.setAttribute('aria-hidden', 'true');
-  p.setAttribute('d', luokka.includes('sini') ? 'M0 20C32 6 65 6 97.5 20S163 34 195 20 260 6 292.5 20 358 34 390 20 455 6 487.5 20 553 34 585 20V40H0Z' : 'M0 0H390V20C358 36 332 36 300 22S238 8 204 22 140 36 104 22 38 8 0 24Z');
-  s.append(p);
+  const s = document.createElementNS(NS, 'svg');
+  s.setAttribute('preserveAspectRatio', 'none'); s.setAttribute('class', luokka); s.setAttribute('aria-hidden', 'true');
+  s.append(document.createElementNS(NS, 'path'));
+  piirraAalto(s);
   return s;
 }
+// Puhelimessa aalto on aina kaksi kaarta. Leveällä näytöllä kaaret pysyvät 240 pikselin levyisinä ja niitä tulee lisää.
+function piirraAalto(s) {
+  const alas = s.classList.contains('aalto-sini'), kapea = window.innerWidth < 600, leveys = kapea ? 390 : window.innerWidth * 195 / 240;
+  const kaaria = Math.ceil(leveys / 195) + 1, viiva = 'M0 20' + Array.from({ length: kaaria }, (_, i) => { const x = i * 195; return 'C' + [x + 32, 6, x + 65, 6, x + 97.5, 20, x + 130, 34, x + 163, 34, x + 195, 20].join(' '); }).join('');
+  s.setAttribute('viewBox', '0 0 ' + leveys + ' 40');
+  s.firstChild.setAttribute('d', alas ? viiva + 'V40H0Z' : kapea ? 'M0 0H390V20C358 36 332 36 300 22S238 8 204 22 140 36 104 22 38 8 0 24Z' : viiva + 'V0H0Z');
+}
+window.addEventListener('resize', () => document.querySelectorAll('svg.aalto').forEach(piirraAalto));
 
 /* ---------- Päivät ---------- */
 
@@ -648,6 +721,7 @@ let valilehti = 'tiedot';
 let piirtoOdottaa = false;
 function virkista() {
   piirtoOdottaa = !!document.querySelector('dialog[open]');
+  if (!piirtoOdottaa && document.activeElement && document.activeElement.closest('.vuorohaku')) return paivitaVuorolista();
   if (piirtoOdottaa || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName)) return;
   if (nykyinen !== location.hash) return;
   const osa = window.scrollY > 0 && [...appi.querySelectorAll('[data-paiva]')].find((e) => e.getBoundingClientRect().bottom > 60), ennen = osa && osa.getBoundingClientRect().top;
@@ -739,9 +813,9 @@ function etusivu() {
       h('div.rivi', h('button.teksti-nappi', { type: 'button', onclick: () => { tallenna({ odottaa: null }); piirra(); } }, 'En käynyt'), h('button.teksti-nappi', { type: 'button', onclick: () => merkitse(kysyttava, o.paiva) }, 'Lisää käynti')))),
     h('div.keski', h('h1', 'Löydä talviuintipaikat läheltäsi'), h('p.johdanto', 'Löydä helposti pääkaupunkiseudun saunalliset talviuintipaikat itsellesi tai porukalle.')),
     h('nav.pino', { 'aria-label': 'Paikat', style: 'gap:16px' },
-      h('a.nappi', { href: '#/auki', onclick: () => { valittuPaiva = 'viikko0'; kellonaika = 'kaikki'; } }, 'Näytä vapaat vuorot'), h('a.nappi.valkoinen', { href: '#/paikat' }, 'Selaa uintipaikkoja'))),
+      h('a.nappi', { href: '#/auki', onclick: () => { valittuPaiva = 'viikko0'; kellonaika = 'kaikki'; vuorohaku = ''; } }, 'Näytä vapaat vuorot'), h('a.nappi.valkoinen', { href: '#/paikat' }, 'Selaa uintipaikkoja'))),
   aalto(),
-  h('main.sisalto.etu-ala', { style: 'gap:12px' }, porukat().map((p) => laskuri(p.nimi + (/\s/.test(p.nimi) ? ' -porukalla' : '-porukalla'), kaudella(p.kaynnit).length, '#/porukka/' + p.id)), !porukat().length && n > 0 && laskuri('Omat käynnit', n, '#/kaynnit'),
+  h('main.sisalto.levea.etu-ala', { style: 'gap:12px' }, porukat().map((p) => laskuri(p.nimi + (/\s/.test(p.nimi) ? ' -porukalla' : '-porukalla'), kaudella(p.kaynnit).length, '#/porukka/' + p.id)), !porukat().length && n > 0 && laskuri('Omat käynnit', n, '#/kaynnit'),
     !porukat().length && asennettu() && !tiedot.tila && !n && h('a.teksti-nappi', { href: '#/palauta' }, 'Olen jo käyttänyt Pulahtamoa'))];
 }
 
@@ -844,12 +918,15 @@ function korteiksi(vuorot) {
   return [...muut, ...[...ryhmat.values()].map((l) => ({ ...l[0], ajat: l }))].sort((a, b) => (a.alku < b.alku ? -1 : a.alku > b.alku ? 1 : 0));
 }
 
+// Mitkä päivät on tarkistettu ja mille paikoille. ids: null tarkoittaa kaikkia paikkoja.
 const vuorotTarkistettu = {}, haussa = new Set();
+const onTarkistettu = (paiva, ids) => { const t = vuorotTarkistettu[paiva]; return !!t && (!t.ids || (!!ids && ids.every((x) => t.ids.includes(x)))); };
 // Kysytään ensin palvelun tallessa olevat tiedot. Varauskalenterista haetaan vasta, kun samaa päivää on katsottu hetki,
 // jotta päivien selaaminen ei kuluta hakuja. Palvelu päättää, saako hakea.
-async function tarkistaVuorot(paiva, pyydetty, nakyy = () => true) {
-  if (haussa.has(paiva) || (!pyydetty && Date.now() - (vuorotTarkistettu[paiva] || 0) < 60000)) return;
-  vuorotTarkistettu[paiva] = Date.now();
+// ids: haetaan vain näiden paikkojen vuorot, jotta muita ei kuormiteta turhaan.
+async function tarkistaVuorot(paiva, pyydetty, nakyy = () => true, ids = null) {
+  if (haussa.has(paiva) || (!pyydetty && onTarkistettu(paiva, ids) && Date.now() - vuorotTarkistettu[paiva].aika < 60000)) return;
+  vuorotTarkistettu[paiva] = { aika: Date.now(), ids };
   const talteen = (o) => tallenna({ vuorot: { ...Object.fromEntries(Object.entries(tiedot.vuorot).filter(([k]) => k.includes(':') && !k.endsWith(paiva) && k.split(':')[1] >= avain(tanaan()))), ...o.paikat } });
   haussa.add(paiva);
   try {
@@ -857,12 +934,12 @@ async function tarkistaVuorot(paiva, pyydetty, nakyy = () => true) {
     if (!pyydetty) {
       const o = await pyyda('vuorot', { avain: undefined, paiva });
       talteen(o);
-      hae = Object.values(o.paikat).some((k) => k.haettava);
+      hae = PAIKAT.some((p) => p.kalenteri && (!ids || ids.includes(p.id)) && (o.paikat[tunnus(p, paiva)] || {}).haettava);
       if (hae) { virkista(); await new Promise((v) => setTimeout(v, 1000)); if (document.hidden || !nakyy()) { hae = false; delete vuorotTarkistettu[paiva]; } }
     }
     if (hae) {
       const lisaa = (o) => tallenna({ vuorot: { ...tiedot.vuorot, ...o.paikat } }), k = pyydetty ? 'voiPaivittaa' : 'haettava';
-      const haettavat = PAIKAT.filter((p) => p.kalenteri).map((p) => tunnus(p, paiva)).filter((t) => tiedot.vuorot[t] && tiedot.vuorot[t][k]);
+      const haettavat = PAIKAT.filter((p) => p.kalenteri && (!ids || ids.includes(p.id))).map((p) => tunnus(p, paiva)).filter((t) => tiedot.vuorot[t] && tiedot.vuorot[t][k]);
       // Yksi pyyntö kalenteria kohden. Yhden paikan häiriö ei estä muita.
       await Promise.all(haettavat.map((kalenteri) => pyyda('haeVuorot', { avain: undefined, paiva, kalenteri, pyydetty: !!pyydetty }).then(lisaa, () => {})));
     }
@@ -875,7 +952,7 @@ function hakurivi(paikat, paiva) {
   if (!omat.length && !haetaan) return null;
   const vanhin = omat.filter((x) => x.tuore).reduce((m, x) => Math.min(m, x.k.haettu), Infinity);
   const teksti = haetaan ? 'Haetaan vapaita paikkoja…' : vanhin < Infinity ? 'Haettu ' + hakuaika(vanhin) : 'Vapaita paikkoja ei saatu juuri nyt';
-  return h('div.hakurivi', h('span', { role: 'status' }, teksti + (haetaan ? '' : ' ')), !haetaan && omat.some((x) => x.k.voiPaivittaa) && h('button.paivita', { type: 'button', 'aria-label': 'Päivitä vapaat vuorot', onclick: () => { tarkistaVuorot(paiva, true); uudelleen(); } }, kuva('paivita', 22)));
+  return h('div.hakurivi', h('span', { role: 'status' }, teksti + (haetaan ? '' : ' ')), !haetaan && omat.some((x) => x.k.voiPaivittaa) && h('button.paivita', { type: 'button', 'aria-label': 'Päivitä vapaat vuorot', onclick: () => { tarkistaVuorot(paiva, true, undefined, paikat.length < PAIKAT.length ? paikat.map((p) => p.id) : null); uudelleen(); } }, kuva('paivita', 22)));
 }
 function maaravalitsin() {
   const muuta = (n) => { tallenna({ maara: Math.min(20, Math.max(1, tiedot.maara + n)) }); uudelleen(); };
@@ -883,9 +960,12 @@ function maaravalitsin() {
 }
 const korttiaika = (v) => lyhytPvm(paivaksi(v.paiva)) + ' ' + (v.ajat && v.ajat.length > 1 ? 'aloitus klo ' + kello(v.alku) + '–' + kello(v.ajat[v.ajat.length - 1].alku) : aikavali(v));
 const korttihinta = (v) => { const l = (v.ajat || [v]).flatMap((x) => x.omat.map((o) => o.hinta)), a = Math.min(...l), b = Math.max(...l); return a === b ? a + ' €' : a + '–' + b + ' €'; };
+// Listan kortit ovat aina samanlaisia: nimi ja hinta, aika, alue ja tilanne. Muut tiedot ovat ikkunassa.
+const aikateksti = (t) => { const i = t.indexOf('klo '); return i < 0 ? t : [t.slice(0, i), h('span', { style: 'white-space:nowrap' }, t.slice(i))]; };
+const tilanne = (v) => (!v.p.varattava ? { seka: 'Ilman varausta', naiset: 'Naisten vuoro, ilman varausta', miehet: 'Miesten vuoro, ilman varausta' }[v.omat[0].tyyppi] : v.ajat ? v.ajat.length + (v.ajat.length === 1 ? ' vapaa vuoro' : ' vapaata vuoroa') : puoliteksti(v));
 const vuorokortti = (v, paikanSivulla) => h('button.kortti', { type: 'button', onclick: () => avaaVuoro(v) },
-  paikanSivulla ? h('span.aika', { style: 'grid-column:1;margin:0' }, korttiaika(v)) : h('h3', v.p.nimi), h('span.hinta', korttihinta(v)),
-  !paikanSivulla && h('span.aika', korttiaika(v)), !paikanSivulla && h('span.pieni', v.p.alue + ', ' + v.p.kunta + matka(v.p)), h('span', { style: 'grid-column:1/-1' }, v.ajat ? v.ajat.length + (v.p.saunat ? (v.ajat.length === 1 ? ' vapaa vuoro' : ' vapaata vuoroa') : v.ajat.length === 1 ? ' vapaa aloitusaika' : ' vapaata aloitusaikaa') : puoliteksti(v)));
+  paikanSivulla ? h('span.aika', { style: 'grid-column:1;margin:0' }, aikateksti(korttiaika(v))) : h('h3', v.p.nimi), h('span.hinta', korttihinta(v)),
+  !paikanSivulla && h('span.aika', aikateksti(korttiaika(v))), !paikanSivulla && h('span.pieni', v.p.alue + ', ' + v.p.kunta + matka(v.p)), h('span.pieni' + (paikanSivulla ? '' : '.tilanne'), tilanne(v)));
 // Kuitin sahalaita ylös ja alas
 function sahalaita(alas) {
   const v = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
@@ -950,7 +1030,7 @@ function avaaPaikka(p, d, aika) {
   const auki = !d ? null : aina ? 'Aina auki' : aika === '?' ? (p.varattava ? 'Ajat varaussivulla' : 'Tarkista aukiolo') : 'Auki ' + aika;
   const dlg = dialogi(p.nimi, [
     h('dl.tiedot', osoiterivi(p), tietorivi('Hyvä tietää', p.huomaa), !aina && tietorivi('Vuorotyyppi', saunatyyppi(p)), !aina && tietorivi('Sauna', p.sauna), uintirivi(p), tietorivi('Vuoron kesto', lyhytKesto(p)),
-      p.varattava ? tietorivi('Vapaita paikkoja', 'Määrää ei tiedetä') : sivurivi(p, odotus)),
+      p.varattava ? tietorivi('Vapaita paikkoja', 'Määrä ei tiedossa') : sivurivi(p, odotus)),
     h('div.kuitti' + (p.varattava ? '' : '.liila'), sahalaita(), h('div', !p.varattava && eiVarausta(), h('p', d ? PITKA[vkp(d)] + ' ' + pvm(d) : p.aukiTeksti), auki && h('strong', auki), h('div', h('span', 'Hinta'), h('b', p.hinnasta ? p.hinta + ' / hlö' : 'Ilmainen'))), sahalaita(true)),
     h('div.pino', { style: 'gap:12px' }, p.varattava && h('a.nappi', { href: p.sivu, target: '_blank', rel: 'noopener', onclick: odotus }, 'Katso vapaat vuorot ja varaa'),
       h('button.nappi.reuna', { type: 'button', onclick: () => { dlg.close(); ehdota(p, d); } }, kuva('jaa', 20), 'Ehdota kaverille'), lisatietoa(p, d && avain(d)))], 'Sulje');
@@ -994,9 +1074,15 @@ const tunteina = (t) => +t.slice(0, 2) + t.slice(3) / 60;
 // Varattavan vuoron pitää alkaa valittuun aikaan. Muuten riittää, että paikka on silloin auki.
 const vuoroOsuu = (v) => { const a = tunteina(v.alku), l = v.loppu ? tunteina(v.loppu) : 24; return v.p.varattava ? osuuAikaan(a, a + 0.01) : osuuAikaan(a, l <= a ? 24 : l); };
 const aukiOsuu = (aika) => { const m = /klo (\d+)(?:\.(\d+))?(?:–(\d+)(?:\.(\d+))?)?/.exec(aika); return !m || osuuAikaan(+m[1] + (m[2] || 0) / 60, m[3] ? +m[3] + (m[4] || 0) / 60 : 24); };
+// Haku paikan tai alueen nimellä. Kun hakusana on annettu, vuorotkin haetaan vain löytyneille paikoille.
+let vuorohaku = '', paivitaVuorolista = null;
+const hakuOsuu = (p, sana) => sana.toLowerCase().split(/[\s,]+/).filter(Boolean).every((s) => (p.nimi + ' ' + p.alue + ' ' + p.kunta).toLowerCase().includes(s));
+const haetutPaikat = () => (vuorohaku.trim() ? PAIKAT.filter((p) => hakuOsuu(p, vuorohaku)).map((p) => p.id) : null);
+const hakukentta = (arvo, muuta, luokka = '') => h('div.haku' + luokka, { role: 'search' }, kuva('etsi'), h('input.kentta', { type: 'search', 'aria-label': 'Hae paikan tai alueen nimellä', placeholder: 'Hae paikkaa tai aluetta', autocomplete: 'off', enterkeyhint: 'search', value: arvo, oninput: (e) => muuta(e.target.value), onkeydown: (e) => { if (e.key === 'Enter') e.target.blur(); } }));
+const paikkaaEiLoydy = () => h('div.harmaa', { style: 'text-align:center' }, h('h3', 'Paikkaa ei löytynyt'), h('p', { style: 'margin-top:8px' }, 'Tarkista kirjoitusasu tai muuta suodattimia.'));
 // Mitä yhtenä päivänä on tarjolla: vapaat vuorot ja paikat, joiden vuoroja appi ei tiedä.
 function paivanTarjonta(d) {
-  const paiva = avain(d), sopivat = PAIKAT.filter(sopii), tiedossa = sopivat.filter((p) => kalenterissa(p, paiva));
+  const paiva = avain(d), sopivat = PAIKAT.filter((p) => sopii(p) && hakuOsuu(p, vuorohaku)), tiedossa = sopivat.filter((p) => kalenterissa(p, paiva));
   const vapaat = korteiksi(tiedossa.flatMap((p) => vuorolista(p, paiva)).filter((v) => mahtuu(v) && vuoroOsuu(v)));
   const auki = sopivat.filter((p) => !kalenterissa(p, paiva)).map((p) => ({ p, d, aika: aukiolo(p, d) })).filter((x) => x.aika && !onMennyt(x.aika, d) && aukiOsuu(x.aika));
   return { paiva, sopivat, vapaat, ilman: auki.filter((x) => !x.p.varattava && !x.p.vaihtuu), varattavat: auki.filter((x) => x.p.varattava && !x.p.vaihtuu), vaihtuvat: auki.filter((x) => x.p.vaihtuu) };
@@ -1004,10 +1090,10 @@ function paivanTarjonta(d) {
 // Kortti paikasta, jonka vuoroja appi ei näytä
 function aukikortti({ p, d, aika }, ilmanPaivaa) {
   const osat = [h('h3', p.nimi), h('span.hinta', p.hinta),
-    h('div.aika' + (aika === '?' || ilmanPaivaa ? '.himmea' : ''), ilmanPaivaa ? p.aukiTeksti : lyhytPvm(d) + ' ' + (aika === '?' ? (p.vaihtuu ? 'tarkista aukiolo' : 'ajat varaussivulla') : aika === 'aina' ? 'aina auki' : 'auki ' + aika)),
-    h('div.pieni', p.alue + ', ' + p.kunta + matka(p)), !ilmanPaivaa && !p.varattava && h('div.pieni', 'Paikkoja ei voi varata etukäteen'), p.huomaa && h('div.pieni', p.huomaa),
+    h('div.aika' + (aika === '?' || ilmanPaivaa ? '.himmea' : ''), ilmanPaivaa ? p.aukiTeksti : aikateksti(lyhytPvm(d) + ' ' + (aika === '?' ? (p.vaihtuu ? 'tarkista aukiolo' : 'ajat varaussivulla') : aika === 'aina' ? 'aina auki' : 'auki ' + aika))),
+    h('div.pieni', p.alue + ', ' + p.kunta + matka(p)),
     // Aukiolo ei kerro, onko tilaa. Se sanotaan suoraan, jottei kortti näytä vapaalta vuorolta.
-    p.varattava && h('div.ei-tietoa', p.kalenteri && d && (haussa.has(avain(d)) || !vuorotTarkistettu[avain(d)]) ? 'Haetaan vapaita paikkoja…' : 'Vapaiden paikkojen määrää ei tiedetä. Tarkista varaussivulta.')];
+    h('div.pieni.tilanne', !p.varattava ? 'Ilman varausta' : p.kalenteri && d && (haussa.has(avain(d)) || !onTarkistettu(avain(d), [p.id])) ? 'Haetaan vapaita paikkoja…' : 'Vapaiden paikkojen määrä ei tiedossa')];
   return h('button.kortti', { type: 'button', onclick: () => avaaPaikka(p, ilmanPaivaa ? null : d, aika) }, osat);
 }
 
@@ -1017,28 +1103,33 @@ const vuorojenJarjestys = () => jarjestysvalinta(VUOROJARJESTYKSET, tiedot.jarje
 
 function yksiPaiva(d) {
   const t = paivanTarjonta(d);
-  Promise.resolve().then(() => tarkistaVuorot(t.paiva, false, () => location.hash.startsWith('#/auki') && valittuPaiva === t.paiva));
+  Promise.resolve().then(() => { const sana = vuorohaku; return tarkistaVuorot(t.paiva, false, () => location.hash.startsWith('#/auki') && valittuPaiva === t.paiva && vuorohaku === sana, haetutPaikat()); });
   // Ei väliotsikoita: kortti kertoo itse, miten paikkaan pääsee.
   const kortit = paivanKortit(t, d, t.ilman, t.varattavat, t.vaihtuvat);
   return [h('div.jarjestysrivi', hakurivi(t.sopivat, t.paiva) || h('span'), vuorojenJarjestys()), kortit.length ? h('section.paiva', { 'aria-label': 'Paikat' }, kortit) : eiPaikkoja(kellonaika === 'kaikki' ? 'Kokeile toista päivää' : 'Kokeile toista aikaa')];
 }
-const eiPaikkoja = (ehdotus) => h('div.harmaa', { style: 'text-align:center' }, h('h2', { style: 'font-size:18px' }, 'Ei vapaita vuoroja'), h('p', { style: 'margin-top:8px' }, ehdotus + (suodattimia() ? ' tai muuta suodattimia.' : '.')));
+const eiPaikkoja = (ehdotus) => h('div.harmaa', { style: 'text-align:center' }, h('h2', { style: 'font-size:18px' }, 'Ei vapaita vuoroja'), h('p', { style: 'margin-top:8px' }, ehdotus + (vuorohaku.trim() ? ' tai tyhjennä haku.' : suodattimia() ? ' tai muuta suodattimia.' : '.')));
 
 // Koko viikko: päivät allekkain. Päivän vuorot haetaan vasta, kun se on näkyvissä, joten hakuja ei kulu turhaan.
 let viikkovahti = null;
 function kokoViikko(paivat) {
   if (viikkovahti) viikkovahti.disconnect();
   const nakyvissa = (paiva) => { const e = location.hash.startsWith('#/auki') && appi.querySelector('[data-paiva="' + paiva + '"]'), k = e && e.getBoundingClientRect(); return !!k && k.bottom > 120 && k.top < window.innerHeight - 80; };
-  viikkovahti = new IntersectionObserver((l) => l.forEach((x) => { const paiva = x.target.dataset.paiva; if (x.isIntersecting) setTimeout(() => { if (nakyvissa(paiva)) tarkistaVuorot(paiva, false, () => nakyvissa(paiva)); }, 300); }), { rootMargin: '-120px 0px -80px' });
+  const sana = vuorohaku;
+  viikkovahti = new IntersectionObserver((l) => l.forEach((x) => { const paiva = x.target.dataset.paiva; if (x.isIntersecting) setTimeout(() => { if (nakyvissa(paiva) && vuorohaku === sana) tarkistaVuorot(paiva, false, () => nakyvissa(paiva) && vuorohaku === sana, haetutPaikat()); }, 300); }), { rootMargin: '-120px 0px -80px' });
   const tarjonnat = paivat.map((d) => ({ d, ...paivanTarjonta(d) })), tarkista = new Map();
-  const osat = tarjonnat.map((t, n) => {
+  // Haettaessa myös paikat, joiden vuoroja appi ei tiedä, näytetään päivän kohdalla. Päivät, joina haetut paikat ovat kiinni, jäävät pois.
+  const haetaan = !!vuorohaku.trim(), tuntematon = (t) => [...t.varattavat, ...t.vaihtuvat].filter((x) => x.p.kalenteri !== 'paiva');
+  const naytettavat = haetaan ? tarjonnat.filter((t) => t.vapaat.length || t.ilman.length || tuntematon(t).length || t.sopivat.some((p) => p.kalenteri === 'paiva')) : tarjonnat;
+  if (!naytettavat.length) return eiPaikkoja('Kokeile toista viikkoa');
+  const osat = naytettavat.map((t, n) => {
     // Paikat, joiden vuorot haetaan päivä kerrallaan mutta joita ei saatu, mainitaan päivän kohdalla. Muut kootaan listan loppuun.
-    const kesken = haussa.has(t.paiva) || !vuorotTarkistettu[t.paiva], saamatta = [...t.varattavat, ...t.vaihtuvat].filter((x) => x.p.kalenteri === 'paiva');
-    [...t.varattavat, ...t.vaihtuvat].filter((x) => x.p.kalenteri !== 'paiva').forEach((x) => { if (!tarkista.has(x.p)) tarkista.set(x.p, x); });
+    const kesken = haussa.has(t.paiva) || !onTarkistettu(t.paiva, haetutPaikat()), saamatta = [...t.varattavat, ...t.vaihtuvat].filter((x) => x.p.kalenteri === 'paiva');
+    if (!haetaan) tuntematon(t).forEach((x) => { if (!tarkista.has(x.p)) tarkista.set(x.p, x); });
     const osa = h('section.paiva', { 'data-paiva': t.paiva }, h('div.jarjestysrivi', h('h2.paivaotsikko', t.paiva === avain(tanaan()) ? 'Tänään, ' + lyhytPvm(t.d) : PITKA[vkp(t.d)] + ' ' + pvm(t.d))),
-      n === 0 ? h('div.jarjestysrivi', hakurivi(t.sopivat, t.paiva) || h('span'), vuorojenJarjestys()) : hakurivi(t.sopivat, t.paiva), paivanKortit(t, t.d, t.ilman),
+      n === 0 ? h('div.jarjestysrivi', hakurivi(t.sopivat, t.paiva) || h('span'), vuorojenJarjestys()) : hakurivi(t.sopivat, t.paiva), paivanKortit(t, t.d, t.ilman, haetaan ? tuntematon(t) : []),
       !kesken && saamatta.length > 0 && h('p.pieni', 'Tarkista varaussivulta: ', saamatta.map((x, i) => [i > 0 && ', ', h('button.tekstilinkki', { type: 'button', onclick: () => avaaPaikka(x.p, x.d, x.aika) }, x.p.nimi)]), '.'),
-      !kesken && !t.vapaat.length && !t.ilman.length && !saamatta.length && h('p.pieni', 'Ei vapaita vuoroja.'));
+      !kesken && !t.vapaat.length && !t.ilman.length && !saamatta.length && !(haetaan && tuntematon(t).length) && h('p.pieni', 'Ei vapaita vuoroja.'));
     viikkovahti.observe(osa);
     return osa;
   });
@@ -1055,15 +1146,20 @@ function aukiSivu() {
   const vali = (l) => { const a = l[0], b = l[l.length - 1]; return l.length === 1 ? pvm(b) : (a.getMonth() === b.getMonth() ? a.getDate() + '.' : pvm(a)) + '–' + pvm(b); };
   const paivaTeksti = (x) => lyhytPvm(x) + (avain(x) === avain(nyt) ? ' (tänään)' : avain(x) === avain(siirra(nyt, 1)) ? ' (huomenna)' : '');
   const VIIKOT = ['Tämä viikko', 'Ensi viikko'], aika = KELLONAJAT.find((x) => x[0] === kellonaika);
+  // Kirjoittaessa vain tulokset vaihtuvat, jotta näppäimistö pysyy auki.
+  const tulokset = h('div.tulokset');
+  paivitaVuorolista = () => tulokset.replaceChildren(...[!PAIKAT.some((p) => sopii(p) && hakuOsuu(p, vuorohaku)) ? paikkaaEiLoydy() : koko ? kokoViikko(paivat) : yksiPaiva(d)].flat(4).filter(Boolean));
+  paivitaVuorolista();
   return [h('header.yla',
     h('div.etu-rivi', h('button.takaisin', { type: 'button', onclick: () => siirry('#/') }, kuva('takaisin', 24, '#1B1F20'), 'Etusivu'), suodatinNappi()),
     h('div.etu-rivi.vuoro-yla', h('h1.otsikko', 'Vuorot'), maaravalitsin())),
   aalto(),
-  h('main.sisalto',
-    h('div.pudotukset', valikkokentta('Päivä', koko ? VIIKOT[+valittuPaiva.slice(6)] : paivaTeksti(d), [...VIIKOT.map((t, n) => ['viikko' + n, t + ' ' + vali(viikonPaivat(n))]), null, ...kaikki.map((x) => [avain(x), paivaTeksti(x)])], valittuPaiva, (v) => { valittuPaiva = v; }, '.leve'),
+  h('main.sisalto.levea',
+    h('div.vuorovalinnat', h('div.pudotukset', valikkokentta('Päivä', koko ? VIIKOT[+valittuPaiva.slice(6)] : paivaTeksti(d), [...VIIKOT.map((t, n) => ['viikko' + n, t + ' ' + vali(viikonPaivat(n))]), null, ...kaikki.map((x) => [avain(x), paivaTeksti(x)])], valittuPaiva, (v) => { valittuPaiva = v; }, '.leve'),
       valikkokentta('Kellonaika', kellonaika === 'kaikki' ? 'Aika' : aika[1], KELLONAJAT.map((x) => [x[0], x[1] + (x[2] ? ', ' + x[2] : '')]), kellonaika, (v) => { kellonaika = v; })),
-    (koko ? paivat.some(pyha) : pyha(d)) && h('p.harmaa', { style: 'margin-bottom:24px' }, 'Pyhäpäivinä ja niiden aattoina ajat voivat poiketa. Tarkista aukiolo paikan sivuilta.'),
-    koko ? kokoViikko(paivat) : yksiPaiva(d),
+    hakukentta(vuorohaku, (v) => { vuorohaku = v; paivitaVuorolista(); }, '.vuorohaku')),
+    (koko ? paivat.some(pyha) : pyha(d)) && h('p.pieni', { style: 'margin-bottom:20px' }, 'Pyhäpäivinä ja niiden aattoina ajat voivat poiketa. Tarkista aukiolo paikan sivuilta.'),
+    tulokset,
     suodattimia() > 0 && h('button.teksti-nappi', { type: 'button', onclick: () => { suodatin = { ...TYHJA }; uudelleen(); } }, 'Palauta oletukset'))];
 }
 function uudelleen() {
@@ -1095,17 +1191,16 @@ function avaaSuodatin() {
 /* ---------- Kaikki paikat ---------- */
 
 function paikatSivu() {
-  const lista = h('div.pino'), maara = h('h2', { 'aria-live': 'polite' });
+  const lista = h('div.pino.lista'), maara = h('h2', { 'aria-live': 'polite' });
   const paivita = () => {
-    const sanat = haku.toLowerCase().split(/[\s,]+/).filter(Boolean);
-    const l = PAIKAT.filter((p) => sopii(p) && sanat.every((s) => (p.nimi + ' ' + p.alue + ' ' + p.kunta).toLowerCase().includes(s))).sort((a, b) => (jarjestys === 'hinta' && a.hinnasta - b.hinnasta) || (jarjestys === 'lahin' && tiedot.sijainti && etaisyys(a) - etaisyys(b)) || a.nimi.localeCompare(b.nimi, 'fi'));
+    const l = PAIKAT.filter((p) => sopii(p) && hakuOsuu(p, haku)).sort((a, b) => (jarjestys === 'hinta' && a.hinnasta - b.hinnasta) || (jarjestys === 'lahin' && tiedot.sijainti && etaisyys(a) - etaisyys(b)) || a.nimi.localeCompare(b.nimi, 'fi'));
     maara.textContent = l.length + (l.length === 1 ? ' paikka' : ' paikkaa');
-    lista.replaceChildren(...(l.length ? l.map((p) => h('a.kortti', { href: '#/paikka/' + p.id }, h('h3', p.nimi), h('span.hinta', p.hinta), h('div.pieni', p.alue + ', ' + p.kunta + matka(p)), h('div', { style: 'grid-column:1/-1;margin-top:4px' }, p.aukiTeksti), h('div.pieni', p.varattava ? 'Varataan etukäteen' : 'Paikkoja ei voi varata etukäteen')))
-      : [h('div.harmaa', { style: 'text-align:center' }, h('h3', 'Paikkaa ei löytynyt'), h('p', { style: 'margin-top:8px' }, 'Tarkista kirjoitusasu tai muuta suodattimia.'))]));
+    lista.replaceChildren(...(l.length ? l.map((p) => h('a.kortti', { href: '#/paikka/' + p.id }, h('h3', p.nimi), h('span.hinta', p.hinta), h('div.pieni', p.alue + ', ' + p.kunta + matka(p)), h('div.pieni', p.aukiTeksti), h('div.pieni.tilanne', p.varattava ? 'Varataan etukäteen' : 'Ilman varausta')))
+      : [paikkaaEiLoydy()]));
   };
   paivita();
   return [h('header.yla', h('div.etu-rivi', h('button.takaisin', { type: 'button', onclick: () => siirry('#/') }, kuva('takaisin', 24, '#1B1F20'), 'Etusivu'), suodatinNappi()), h('h1.otsikko', { style: 'padding:4px 0 8px' }, 'Kaikki paikat')), aalto(),
-    h('main.sisalto', h('div.haku', { role: 'search' }, kuva('etsi'), h('input.kentta', { type: 'search', 'aria-label': 'Hae paikan tai alueen nimellä', placeholder: 'Hae paikkaa tai aluetta', autocomplete: 'off', enterkeyhint: 'search', value: haku, oninput: (e) => { haku = e.target.value; paivita(); } })),
+    h('main.sisalto.levea', hakukentta(haku, (v) => { haku = v; paivita(); }),
       h('div.lista-rivi', maara, jarjestysvalinta([['nimi', 'Aakkosjärjestys'], ['hinta', 'Halvin ensin'], ['lahin', 'Lähin ensin']], jarjestys, (v) => { jarjestys = v; })),
       lista)];
 }
@@ -1128,12 +1223,12 @@ function paikkaSivu(p, pv, klo, sauna) {
     : h('ul.ajat', viikko.map(([x, a], i) => h('li' + (i === 0 ? '.tanaan' : ''), h('span', i === 0 ? 'Tänään, ' + lyhytPvm(x) : lyhytPvm(x)), h('span', aikana(a)))));
   // Välilehdet ovat aina samat. Vuorot puuttuu vain, jos paikkaan ei varata eikä sillä ole vuoroja.
   const lehdet = [['tiedot', 'Tiedot'], (p.varattava || p.kalenteri) && ['vuorot', 'Vuorot'], ['kommentit', 'Kommentit' + (kommentteja.length ? ' (' + kommentteja.length + ')' : '')]].filter(Boolean);
-  const lehti = lehdet.some(([k]) => k === valilehti) ? valilehti : 'tiedot', haetaan = haussa.has(pp) || !vuorotTarkistettu[pp];
+  const lehti = lehdet.some(([k]) => k === valilehti) ? valilehti : 'tiedot', haetaan = haussa.has(pp) || !onTarkistettu(pp, [p.id]);
   // Vuorot haetaan vasta, kun joku avaa Vuorot-välilehden tai kaverin ehdottaman vuoron.
   const katsotaan = lehti === 'vuorot' || (kutsuttu && klo);
-  if (p.kalenteri && katsotaan) Promise.resolve().then(() => { if (location.hash.startsWith('#/paikka/' + p.id)) tarkistaVuorot(pp, false, () => location.hash.startsWith('#/paikka/' + p.id) && (valilehti === 'vuorot' || (kutsuttu && klo)) && (kaikkiPaivat || paikanPaiva.paiva === pp)); });
+  if (p.kalenteri && katsotaan) Promise.resolve().then(() => { if (location.hash.startsWith('#/paikka/' + p.id)) tarkistaVuorot(pp, false, () => location.hash.startsWith('#/paikka/' + p.id) && (valilehti === 'vuorot' || (kutsuttu && klo)) && (kaikkiPaivat || paikanPaiva.paiva === pp), [p.id]); });
   const vuorot = paivittain || paikanPaiva.paiva ? vuorolista(p, pp) : vuorolista(p), sopivia = paivittain ? korteiksi(vuorot.filter(mahtuu)) : vuorot.filter(mahtuu), ehdotettu = klo && vuorolista(p, pv).find((v) => v.alku === klo && (!sauna || v.sauna === sauna));
-  const rivi = tietorivi, LISAA = 5;
+  const rivi = tietorivi, LISAA = window.innerWidth < 600 ? 5 : 6;
   // Päivän valinta. Koko kalenterin paikoissa voi katsoa kaikki päivät kerralla, muissa päivä kerrallaan, jotta hakuja ei kulu turhaan.
   function paivavalinta() {
     const lista = paivittain ? Array.from({ length: 35 }, (_, i) => avain(siirra(nyt, i))) : ['', ...new Set([...vuorolista(p).map((v) => v.paiva), paikanPaiva.paiva].filter(Boolean).sort())];
@@ -1153,7 +1248,7 @@ function paikkaSivu(p, pv, klo, sauna) {
     h('a.osoite', { href: kartta(p), target: '_blank', rel: 'noopener', 'aria-label': 'Avaa kartalla: ' + p.osoite + ', ' + p.kunta }, kuva('paikka', 20, '#005BBA'), p.osoite + ', ' + p.kunta),
     h('p', { style: 'margin-top:6px' }, p.aukiTeksti.replace(/\.?$/, '. '), h('span', { style: hinta.length < 24 && 'white-space:nowrap' }, hinta.replace(/\.?$/, '.'))),
     p.huomaa && h('div.huomaa', kuva('info'), h('span', p.huomaa))), aalto(p.varattava ? 'aalto' : 'aalto liila'),
-  h('main.sisalto',
+  h('main.sisalto.levea',
     kutsuttu && h('div.harmaa', { style: 'margin-bottom:20px' }, h('p', { style: 'font-weight:600' }, (klo ? 'Kaveri ehdottaa vuoroa: ' : 'Kaveri ehdottaa tätä paikkaa: ') + PITKA[vkp(d)].toLowerCase() + ' ' + pvm(d) + ' ', klo && h('span', { style: 'white-space:nowrap' }, ehdotettu ? aikavali(ehdotettu) : 'klo ' + kello(klo))),
       klo && !ehdotettu && kalenterissa(p, pv) && h('p', { style: 'margin-top:4px' }, 'Vuoroa ei voi enää varata. Katso muut vapaat vuorot Vuorot-välilehdeltä.'),
       ehdotettu && h('p', { style: 'margin-top:4px' }, ehdotettu.omat.some((x) => x.vapaana) ? (vuoronSauna(ehdotettu) ? vuoronSauna(ehdotettu).nimi + ', ' : '') + puoliteksti(ehdotettu).replace(/\.$/, '') + ', ' + vuoronHinta(ehdotettu) + ' / hlö' : 'Vuoro on jo täynnä. Katso muut vapaat vuorot Vuorot-välilehdeltä.'),
@@ -1169,8 +1264,7 @@ function paikkaSivu(p, pv, klo, sauna) {
     : h('section.lehti', { 'aria-label': 'Tiedot' },
       h('dl.tiedot', rivi('Vuorotyyppi', saunatyyppi(p)), rivi('Sauna', p.sauna), rivi('Uintipaikka', p.uinti), rivi('Vuoron kesto', lyhytKesto(p)), rivi('Pukeutuminen', p.asu), !p.varattava && rivi('Varaaminen', 'Paikkoja ei voi varata etukäteen')),
       h('h2.valiotsikko', { style: 'padding:16px 0 0' }, 'Aikataulu'), aikataulu,
-      p.varattava ? h('p.pieni', 'Tiedot tarkistettu ' + TARKISTETTU + '. Varmista poikkeukset paikan omilta sivuilta.')
-        : h('a.teksti-nappi.nuolella', linkki, 'Siirry tarkistamaan aikataulu', kuva('nuoli'))))];
+      h('a.teksti-nappi.nuolella', linkki, 'Siirry tarkistamaan aikataulu', kuva('nuoli'))))];
 }
 
 /* ---------- Dialogit ---------- */
@@ -1179,7 +1273,7 @@ function dialogi(otsikko, osat, sulje = 'Peruuta') {
   const avaaja = document.activeElement;
   const d = h('dialog.dialogi', { 'aria-labelledby': 'dialogin-otsikko' }, h('div.kahva', { 'aria-hidden': 'true' }), h('div.dialogi-yla', h('button.teksti-nappi', { type: 'button', onclick: () => d.close() }, sulje), h('h2', { id: 'dialogin-otsikko', tabindex: -1, autofocus: true }, otsikko)), h('div.pino', osat.filter(Boolean)));
   // Napautus dialogin ulkopuolelle sulkee sen. iPhone ei aina lähetä taustasta click-tapahtumaa, joten seurataan myös sormea.
-  const ulkona = (e) => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right); };
+  const ulkona = (e) => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right); };
   let alku = null;
   d.addEventListener('pointerdown', (e) => { alku = e.isPrimary && ulkona(e) ? e : null; });
   d.addEventListener('pointerup', (e) => {
@@ -1326,7 +1420,7 @@ function tiedotSivu() {
   nimiKentta.addEventListener('input', () => { tallennusnappi.hidden = !nimiKentta.value.trim() || nimiKentta.value.trim() === nimeni(); });
   const kortti = (osoite, kuvake, nimi, maara) => h('a.porukkarivi.iso', { href: osoite }, h('span.pallo', { 'aria-hidden': 'true' }, kuvake), h('span', h('b', nimi), h('span.pieni', 'Tällä kaudella')), h('strong', String(maara)), kuva('eteen'));
   return [ylaosa('Etusivu', '#/', h('h1.otsikko', { style: 'padding:4px 0 8px' }, 'Tili')),
-    h('main.sisalto', { style: 'gap:24px' },
+    h('main.sisalto.levea.tili', { style: 'gap:24px' },
       h('h2.valiotsikko', { style: 'padding:0;margin-bottom:-8px' }, 'Omat tiedot'),
       h('div.kenttaryhma', h('div.nimio.tiivis', h('label', { for: 'oma-nimi' }, 'Nimi'), nimiLisa), nimiKentta, tallennusnappi),
       sukupuolivalinta(tiedot.sukupuoli, (k) => tallenna({ sukupuoli: k }), true),
@@ -1453,7 +1547,7 @@ let sormi = 0, sormiYlos = false;
 function pohjavari() {
   const e = document.documentElement, y = window.scrollY, matka = Math.max(0, e.scrollHeight - window.innerHeight), yla = appi.querySelector('.yla');
   const alhaalla = (yla && yla.getBoundingClientRect().bottom <= 0) || y > matka + 1 || (sormiYlos && y >= matka - 2);
-  const vari = window.innerWidth > 480 || !alhaalla || document.body.classList.contains('lukittu') ? (yla && yla.classList.contains('liila') ? '#DCD6FF' : '') : appi.querySelector('.kuittaus') ? '#0067D1' : '#FFFFFF';
+  const vari = !alhaalla || document.body.classList.contains('lukittu') ? (yla && yla.classList.contains('liila') ? '#DCD6FF' : '') : appi.querySelector('.kuittaus') && window.innerWidth < 600 ? '#0067D1' : '#FFFFFF';
   if (e.dataset.vari !== vari) { e.dataset.vari = vari; e.style.backgroundColor = vari; }
 }
 const sormiIrti = () => { sormiYlos = false; pohjavari(); setTimeout(pohjavari, 400); setTimeout(pohjavari, 1000); };
