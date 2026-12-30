@@ -253,7 +253,6 @@ dialog.dialogi>*{cursor:auto}
 .aalto.liila{fill:#DCD6FF}
 .yla.liila .kuvanappi{background:#EDE9FF}
 .yla.liila .huomaa{background:rgba(255,255,255,.5)}
-.hinta.liila{background:#DCD6FF;color:var(--teksti)}
 .kuitti.liila svg{fill:#F0EDFF;stroke:#C4BBF0}
 .kuitti.liila>div{padding:26px 22px 20px;background:#F0EDFF;border-color:#C4BBF0}
 .kuitti.liila>div>div:not(.ei-varausta){border-top-color:#968BCD}
@@ -816,7 +815,9 @@ function omatPuolet() {
 // Saman kellonajan naisten ja miesten vuorot ovat yksi vuoro, jossa on kaksi puolta.
 function vuorolista(p, paiva) {
   const k = kalenteri(p, paiva), nyt = avain(tanaan()), ryhmat = new Map();
-  for (const v of k ? k.vuorot : []) {
+  // Ennen saunojen erottelua haetut vuorot olivat paikan ensimmäiseen saunaan.
+  for (const x of k ? k.vuorot : []) {
+    const v = p.saunat && !x.sauna ? { ...x, sauna: Object.keys(p.saunat)[0] } : x;
     if ((paiva && v.paiva !== paiva) || v.paiva < nyt || (v.paiva === nyt && v.alku <= kelloNyt())) continue;
     const a = v.paiva + v.alku + v.loppu + (v.url && v.tyyppi === 'seka' ? v.url : '') + (v.sauna || '');
     if (!ryhmat.has(a)) ryhmat.set(a, { p, paiva: v.paiva, alku: v.alku, loppu: v.loppu, sauna: v.sauna, puolet: {} });
@@ -882,10 +883,8 @@ function maaravalitsin() {
 }
 const korttiaika = (v) => lyhytPvm(paivaksi(v.paiva)) + ' ' + (v.ajat && v.ajat.length > 1 ? 'aloitus klo ' + kello(v.alku) + '–' + kello(v.ajat[v.ajat.length - 1].alku) : aikavali(v));
 const korttihinta = (v) => { const l = (v.ajat || [v]).flatMap((x) => x.omat.map((o) => o.hinta)), a = Math.min(...l), b = Math.max(...l); return a === b ? a + ' €' : a + '–' + b + ' €'; };
-// Hinnan väri kertoo vuorolistassa, voiko paikan varata. Oittaa on sininen suunnitelman mukaan.
-const liila = (p) => (p.varattava || p.id === 'oittaa' ? '' : '.liila');
 const vuorokortti = (v, paikanSivulla) => h('button.kortti', { type: 'button', onclick: () => avaaVuoro(v) },
-  paikanSivulla ? h('span.aika', { style: 'grid-column:1;margin:0' }, korttiaika(v)) : h('h3', v.p.nimi), h('span.hinta' + liila(v.p), korttihinta(v)),
+  paikanSivulla ? h('span.aika', { style: 'grid-column:1;margin:0' }, korttiaika(v)) : h('h3', v.p.nimi), h('span.hinta', korttihinta(v)),
   !paikanSivulla && h('span.aika', korttiaika(v)), !paikanSivulla && h('span.pieni', v.p.alue + ', ' + v.p.kunta + matka(v.p)), h('span', { style: 'grid-column:1/-1' }, v.ajat ? v.ajat.length + (v.p.saunat ? (v.ajat.length === 1 ? ' vapaa vuoro' : ' vapaata vuoroa') : v.ajat.length === 1 ? ' vapaa aloitusaika' : ' vapaata aloitusaikaa') : puoliteksti(v)));
 // Kuitin sahalaita ylös ja alas
 function sahalaita(alas) {
@@ -1004,7 +1003,7 @@ function paivanTarjonta(d) {
 }
 // Kortti paikasta, jonka vuoroja appi ei näytä
 function aukikortti({ p, d, aika }, ilmanPaivaa) {
-  const osat = [h('h3', p.nimi), h('span.hinta' + liila(p), p.hinta),
+  const osat = [h('h3', p.nimi), h('span.hinta', p.hinta),
     h('div.aika' + (aika === '?' || ilmanPaivaa ? '.himmea' : ''), ilmanPaivaa ? p.aukiTeksti : lyhytPvm(d) + ' ' + (aika === '?' ? (p.vaihtuu ? 'tarkista aukiolo' : 'ajat varaussivulla') : aika === 'aina' ? 'aina auki' : 'auki ' + aika)),
     h('div.pieni', p.alue + ', ' + p.kunta + matka(p)), !ilmanPaivaa && !p.varattava && h('div.pieni', 'Paikkoja ei voi varata etukäteen'), p.huomaa && h('div.pieni', p.huomaa),
     // Aukiolo ei kerro, onko tilaa. Se sanotaan suoraan, jottei kortti näytä vapaalta vuorolta.
