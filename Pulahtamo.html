@@ -211,7 +211,6 @@ select.kentta{padding-right:44px;background:#fff url("data:image/svg+xml,%3Csvg 
 .nimio{display:flex;align-items:center;gap:2px;min-height:44px;margin:-8px 0 -4px}
 .nimio b,.nimio label{font-weight:600}
 .infonappi{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:22px;background:none}
-.nimio+.pieni{margin-bottom:8px}
 .laskuri.matala{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 18px}
 .laskuri.matala>span{flex:1}
 .laskuri.matala b{padding:0;border:0;font-size:16px}
@@ -234,6 +233,14 @@ select.kentta{padding-right:44px;background:#fff url("data:image/svg+xml,%3Csvg 
 main>.jarjestysrivi{margin:-16px 0 4px}
 main>.jarjestysrivi+*{margin-top:0;padding-top:0}
 @media (max-width:360px){.pudotus:not(.leve){width:98px}.pudotus{padding:0 30px 0 10px;background-position:right 6px center}}
+.info{position:relative;display:inline-flex}
+.kupla:empty{display:none}
+.kupla{position:absolute;z-index:5;left:-56px;top:calc(100% + 2px);width:max-content;max-width:min(260px,70vw);padding:10px 14px;border-radius:12px;background:var(--teksti);color:#fff;font-size:15px;font-weight:500;line-height:1.35;box-shadow:0 6px 20px rgba(27,31,32,.22);animation:kupla .14s ease-out}
+.kupla::before{content:"";position:absolute;left:72px;top:-5px;width:12px;height:12px;border-radius:2px;background:inherit;transform:rotate(45deg)}
+.nimio .kupla{left:-40px}
+.nimio .kupla::before{left:56px}
+@keyframes kupla{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.kupla{animation:none}}
 
 </style>
 </head>
@@ -395,7 +402,7 @@ const KUVAT = {
   henkilo: 'M12 12c2.210 0 4-1.790 4-4s-1.790-4-4-4-4 1.790-4 4 1.790 4 4 4zm0 2c-2.670 0-8 1.340-8 4v1c0 .55.45 1 1 1h14c.55 0 1-.45 1-1v-1c0-2.660-5.330-4-8-4z',
   suodata: 'M3 18c0 .55.45 1 1 1h5v-2H4c-.55 0-1 .45-1 1zM3 6c0 .55.45 1 1 1h9V5H4c-.55 0-1 .45-1 1zm10 14v-1h7c.55 0 1-.45 1-1s-.45-1-1-1h-7v-1c0-.55-.45-1-1-1s-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1zM7 10v1H4c-.55 0-1 .45-1 1s.45 1 1 1h3v1c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1s-1 .45-1 1zm14 2c0-.55-.45-1-1-1h-9v2h9c.55 0 1-.45 1-1zm-5-3c.55 0 1-.45 1-1V7h3c.55 0 1-.45 1-1s-.45-1-1-1h-3V4c0-.55-.45-1-1-1s-1 .45-1 1v4c0 .55.45 1 1 1z',
   paikka: 'M12 2C8.13 2 5 5.13 5 9c0 4.17 4.42 9.92 6.24 12.11.4.48 1.13.48 1.53 0C14.58 18.92 19 13.17 19 9c0-3.87-3.13-7-7-7zm0 9.500a2.500 2.500 0 0 1 0-5 2.500 2.500 0 0 1 0 5z',
-  info: 'M12 2C6.480 2 2 6.480 2 12s4.480 10 10 10 10-4.480 10-10S17.520 2 12 2zm0 15c-.55 0-1-.45-1-1v-4c0-.55.45-1 1-1s1 .45 1 1v4c0 .55-.45 1-1 1zm1-8h-2V7h2v2z',
+  info: 'M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z',
   kello: 'M12 22c1.100 0 2-.9 2-2h-4c0 1.100.890 2 2 2zm6-6v-5c0-3.070-1.640-5.640-4.500-6.320V4c0-.83-.67-1.500-1.500-1.500s-1.500.67-1.500 1.500v.68C7.630 5.360 6 7.920 6 11v5l-1.290 1.290c-.63.63-.19 1.710.7 1.710h13.170c.89 0 1.340-1.080.710-1.710L18 16z',
   jaa: 'M16 5l-1.420 1.420-1.590-1.590V16h-1.980V4.830L9.420 6.420 8 5l4-4 4 4zm4 5v11c0 1.100-.9 2-2 2H6c-1.110 0-2-.9-2-2V10c0-1.110.890-2 2-2h3v2H6v11h12V10h-3V8h3c1.100 0 2 .890 2 2z',
   lisaa: 'M19 3H5c-1.110 0-2 .9-2 2v14c0 1.100.890 2 2 2h14c1.100 0 2-.9 2-2V5c0-1.100-.9-2-2-2zm0 16H5V5h14v14zm-8-2h2v-4h4v-2h-4V7h-2v4H7v2h4z',
@@ -595,6 +602,14 @@ function nayta(osat, kohta, alku) {
   document.title = otsikko && nykyinen && !lisayssivu() ? otsikko.textContent + ' – Pulahtamo' : 'Pulahtamo';
   if (otsikko && !alku) { otsikko.tabIndex = -1; otsikko.focus({ preventScroll: true }); }
   window.scrollTo(0, kohta || 0);
+  // iPhone jättää joskus vaihtuneen sivun piirtämättä, kunnes sitä vierittää. Pieni siirto ja paluu pakottavat piirron.
+  if (alku === true) return;
+  const y = window.scrollY;
+  requestAnimationFrame(() => {
+    if (Math.abs(window.scrollY - y) > 1) return;
+    appi.style.transform = 'translateZ(0)'; window.scrollTo(0, y ? y - 1 : 1);
+    requestAnimationFrame(() => { appi.style.transform = ''; if (Math.abs(window.scrollY - y) < 2) window.scrollTo(0, y); pohjavari(); });
+  });
 }
 
 /* ---------- Asennus ---------- */
@@ -824,15 +839,24 @@ function avaaVuoro(kortti) {
 }
 // Lisäkuvaus aukeaa info-ikonista, jotta se ei vie tilaa.
 function lisatieto(aihe, teksti) {
-  const osa = h('p.pieni', { hidden: true, role: 'status' }, teksti);
-  const nappi = h('button.infonappi', { type: 'button', 'aria-label': 'Lisätietoa: ' + aihe, 'aria-expanded': 'false', onclick: () => { osa.hidden = !osa.hidden; nappi.setAttribute('aria-expanded', String(!osa.hidden)); } }, kuva('info', 22));
-  return { nappi, osa };
+  const osa = h('span.kupla', { role: 'status' });
+  const sulje = (e) => {
+    if (e && (e.type === 'keydown' ? e.key !== 'Escape' : nappi.contains(e.target))) return;
+    osa.replaceChildren(); nappi.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('pointerdown', sulje, true); document.removeEventListener('keydown', sulje, true);
+  };
+  const nappi = h('button.infonappi', { type: 'button', 'aria-label': 'Lisätietoa: ' + aihe, 'aria-expanded': 'false', onclick: () => {
+    if (osa.firstChild) return sulje();
+    osa.append(teksti); nappi.setAttribute('aria-expanded', 'true');
+    document.addEventListener('pointerdown', sulje, true); document.addEventListener('keydown', sulje, true);
+  } }, kuva('info', 22));
+  return h('span.info', nappi, osa);
 }
 const SUKUPUOLET = [['nainen', 'Nainen'], ['mies', 'Mies'], ['ei', 'En halua kertoa']];
 function sukupuolivalinta(valittu, muuta, piilossa) {
   const napit = SUKUPUOLET.map(([k, t]) => h('button.siru', { type: 'button', 'aria-pressed': String(k === valittu), onclick: () => { napit.forEach((n, i) => n.setAttribute('aria-pressed', String(SUKUPUOLET[i][0] === k))); muuta(k); } }, t));
   const ohje = 'Näytämme sinulle sopivat vuorot. Ei näy muille.', lisa = piilossa && lisatieto('sukupuoli', ohje);
-  return lisa ? h('div', { role: 'group', 'aria-label': 'Sukupuoli' }, h('div.nimio', h('b', 'Sukupuoli'), lisa.nappi), lisa.osa, h('div.sirut', napit)) : h('fieldset', h('legend', 'Sukupuoli'), h('div.sirut', napit), h('p.pieni', { style: 'margin-top:8px' }, ohje));
+  return lisa ? h('div', { role: 'group', 'aria-label': 'Sukupuoli' }, h('div.nimio', h('b', 'Sukupuoli'), lisa), h('div.sirut', napit)) : h('fieldset', h('legend', 'Sukupuoli'), h('div.sirut', napit), h('p.pieni', { style: 'margin-top:8px' }, ohje));
 }
 function sukupuoliSivu() {
   let valittu = 'nainen';
@@ -1143,7 +1167,7 @@ function tiedotSivu() {
   if (nimiKentta) nimiKentta.addEventListener('input', () => { tallennusnappi.hidden = !nimiKentta.value.trim() || nimiKentta.value.trim() === nimeni(); });
   return [ylaosa('Etusivu', '#/', h('h1.otsikko', { style: 'padding:4px 0 8px' }, 'Nimi ja porukat')),
     h('main.sisalto', { style: 'gap:24px' },
-      nimiKentta && h('div.kenttaryhma', h('div.nimio', h('label', { for: 'oma-nimi' }, 'Nimi'), nimiLisa.nappi), nimiLisa.osa, nimiKentta, tallennusnappi),
+      nimiKentta && h('div.kenttaryhma', h('div.nimio', h('label', { for: 'oma-nimi' }, 'Nimi'), nimiLisa), nimiKentta, tallennusnappi),
       sukupuolivalinta(tiedot.sukupuoli, (k) => tallenna({ sukupuoli: k }), true),
       h('a.laskuri.matala', { href: '#/kaynnit' }, h('span', h('b', 'Omat käynnit'), h('span.pieni', 'Tällä kaudella')), h('strong', String(n)), kuva('eteen')),
       h('section', h('h2.valiotsikko', { style: 'padding:0 0 8px' }, 'Porukat'),
@@ -1263,12 +1287,16 @@ function tietosuojaSivu() {
 
 history.scrollRestoration = 'manual';
 // Kun sivua vetää yli reunan, ylhäällä näkyy yläosan sininen ja alhaalla sivun pohjan väri.
+// Yläpalkki ja pohjan jousto saavat saman värin. Valkoinen on käytössä vain, kun yläosa ei ole näkyvissä tai sivua vedetään pohjasta.
 let sormi = 0, sormiYlos = false;
 function pohjavari() {
-  const e = document.documentElement, matka = e.scrollHeight - window.innerHeight, alhaalla = matka > 40 ? window.scrollY > Math.min(matka / 2, 300) : window.scrollY > 0 || (window.scrollY === 0 && sormiYlos);
+  const e = document.documentElement, y = window.scrollY, matka = Math.max(0, e.scrollHeight - window.innerHeight), yla = appi.querySelector('.yla');
+  const alhaalla = (yla && yla.getBoundingClientRect().bottom <= 0) || y > matka + 1 || (sormiYlos && y >= matka - 2);
   const vari = window.innerWidth > 480 || !alhaalla || document.body.classList.contains('lukittu') ? '' : appi.querySelector('.kuittaus') ? '#0067D1' : '#FFFFFF';
   if (e.dataset.vari !== vari) { e.dataset.vari = vari; e.style.backgroundColor = vari; }
 }
+const sormiIrti = () => { sormiYlos = false; pohjavari(); setTimeout(pohjavari, 400); setTimeout(pohjavari, 1000); };
+for (const t of ['touchend', 'touchcancel', 'scrollend']) window.addEventListener(t, t === 'scrollend' ? pohjavari : sormiIrti, { passive: true });
 window.addEventListener('scroll', pohjavari, { passive: true });
 // Lyhyt sivu ei vieri, joten pohjan väri päätellään vedon suunnasta jo ennen kuin sivu joustaa.
 window.addEventListener('touchstart', (e) => { sormi = e.touches[0].clientY; }, { passive: true });
