@@ -919,10 +919,11 @@ function omatPuolet() {
 // Saman kellonajan naisten ja miesten vuorot ovat yksi vuoro, jossa on kaksi puolta.
 function vuorolista(p, paiva) {
   const k = kalenteri(p, paiva), nyt = avain(tanaan()), ryhmat = new Map();
+  // asti: viimeinen hetki, jolloin kylmän saunan vuoron ehtii varata.
   // Ennen saunojen erottelua haetut vuorot olivat paikan ensimmäiseen saunaan.
   for (const x of k ? k.vuorot : []) {
     const v = p.saunat && !x.sauna ? { ...x, sauna: Object.keys(p.saunat)[0] } : x;
-    if ((paiva && v.paiva !== paiva) || v.paiva < nyt || (v.paiva === nyt && v.alku <= kelloNyt())) continue;
+    if ((paiva && v.paiva !== paiva) || v.paiva < nyt || (v.paiva === nyt && v.alku <= kelloNyt()) || (v.asti && Date.now() > v.asti)) continue;
     const a = v.paiva + v.alku + v.loppu + (v.url && v.tyyppi === 'seka' ? v.url : '') + (v.sauna || '');
     if (!ryhmat.has(a)) ryhmat.set(a, { p, paiva: v.paiva, alku: v.alku, loppu: v.loppu, sauna: v.sauna, puolet: {} });
     ryhmat.get(a).puolet[v.tyyppi] = v;
